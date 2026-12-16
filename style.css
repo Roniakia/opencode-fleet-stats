@@ -451,11 +451,6 @@ footer span a {
   height: max(var(--card-height), var(--content-height, 0px));
   border: none;
 }
-@media (max-width: 380px) {
-  nav a:first-child {
-    display: none;
-  }
-}
 /* Morph the filled ribbons directly, keeping both layers on a shared lower edge. */
 @media (prefers-reduced-motion: no-preference) {
   #wave {
