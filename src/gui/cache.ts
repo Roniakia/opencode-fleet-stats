@@ -76,6 +76,8 @@ export interface Stat {
   runtimeMs: number
   /** Σ(completed − firstToken): the generation window behind speed. */
   genMs: number
+  /** Output from the same messages as genMs, excluding untimed requests. */
+  timedOutput: number
 }
 
 /** Context-fill buckets: <25%, 25–50%, 50–75%, ≥75% of the model's limit. */
@@ -91,6 +93,7 @@ export function emptyStat(): Stat {
     cacheWrite: 0,
     runtimeMs: 0,
     genMs: 0,
+    timedOutput: 0,
   }
 }
 
@@ -103,7 +106,10 @@ export function addMsg(stat: Stat, m: MsgRecord): void {
   stat.cacheWrite += m.cw
   if (m.cm !== undefined) {
     stat.runtimeMs += Math.max(0, m.cm - m.c)
-    if (m.ft !== undefined) stat.genMs += Math.max(0, m.cm - m.ft)
+    if (m.ft !== undefined && m.cm > m.ft) {
+      stat.genMs += m.cm - m.ft
+      stat.timedOutput += m.o
+    }
   }
 }
 
@@ -116,11 +122,12 @@ export function addStat(target: Stat, src: Stat): void {
   target.cacheWrite += src.cacheWrite
   target.runtimeMs += src.runtimeMs
   target.genMs += src.genMs
+  target.timedOutput += src.timedOutput
 }
 
 /** Output tokens per second over the generation window, undefined without one. */
 export function speedOf(stat: Stat): number | undefined {
-  return stat.genMs > 0 ? (stat.output / stat.genMs) * 1000 : undefined
+  return stat.genMs > 0 ? (stat.timedOutput / stat.genMs) * 1000 : undefined
 }
 
 export function modelKey(model: { providerID: string; id: string }): string {

@@ -70,16 +70,18 @@ export const dashboardStyles = `
 .fleet-dashboard .fleet-table td { padding: 13px 16px; text-align: end; border-bottom: 1px solid var(--fleet-line); font-size: 12px; vertical-align: middle; overflow-wrap: anywhere }
 .fleet-dashboard .fleet-table td:first-child { text-align: start }
 .fleet-dashboard .fleet-table tbody tr:last-child td { border-bottom: 0 }
-.fleet-dashboard .fleet-model-button { border: 0; padding: 0; background: transparent; cursor: pointer; text-align: start; width: 100%; font: inherit }
-.fleet-dashboard .fleet-model-button:hover { color: var(--fleet-accent) }
+.fleet-dashboard .fleet-model-button { display: flex; align-items: center; gap: 8px; color: inherit; border: 0; padding: 0; background: transparent; cursor: pointer; text-align: start; width: 100%; font: inherit }
+.fleet-dashboard .fleet-model-button svg { flex: none; color: var(--fleet-muted) }
+.fleet-dashboard .fleet-model-button[aria-expanded=true] svg { transform: rotate(90deg); color: inherit }
+.fleet-dashboard .fleet-model-button:focus-visible { outline: 2px solid var(--fleet-accent); outline-offset: 3px }
+.fleet-dashboard .fleet-model-button[aria-expanded=true], .fleet-dashboard .fleet-model-button:hover { color: var(--fleet-accent) }
 .fleet-dashboard .fleet-model-name { display: block; font-weight: 500; overflow-wrap: anywhere }
 .fleet-dashboard .fleet-model-sub { display: block; font-size: 10px; margin-top: 3px; color: var(--fleet-muted) }
 .fleet-dashboard .fleet-model-bar { margin-top: 7px }
 .fleet-dashboard .fleet-table-speed { white-space: nowrap }
 .fleet-dashboard .fleet-button-row { display: flex; justify-content: center; padding: 7px 20px; border-top: 1px solid var(--fleet-line) }
 .fleet-dashboard .fleet-empty-results { text-align: center !important; color: var(--fleet-muted); padding: 25px 20px !important }
-.fleet-dashboard .fleet-drill { padding: 17px 20px; border-top: 1px solid var(--fleet-line); background: var(--fleet-soft) }
-.fleet-dashboard .fleet-drill-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; overflow-wrap: anywhere }
+.fleet-dashboard .fleet-table td.fleet-drill { padding-block: 4px 14px; background: var(--fleet-soft) }
 .fleet-dashboard .fleet-definition { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin: 16px 0 }
 .fleet-dashboard .fleet-definition div { min-width: 0 }
 .fleet-dashboard .fleet-definition dt { font-size: 11px; color: var(--fleet-muted) }
@@ -111,6 +113,7 @@ export const dashboardStyles = `
 .fleet-dashboard .fleet-mini-row > span:last-child { color: var(--fleet-muted); font-variant-numeric: tabular-nums }
 .fleet-dashboard .fleet-mini-list summary { cursor: pointer }
 .fleet-dashboard .fleet-mini-list summary::before { content: "›"; color: var(--fleet-muted) }
+.fleet-dashboard .fleet-mini-list details[open] > summary::before { transform: rotate(90deg) }
 .fleet-dashboard .fleet-mini-list summary > span:first-child { flex: 1 }
 .fleet-dashboard .fleet-empty { padding: 42px 24px; text-align: center }
 .fleet-dashboard .fleet-empty h3 { font-size: 18px; margin-bottom: 9px }

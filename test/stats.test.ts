@@ -35,6 +35,17 @@ test("speed uses summed generation windows, not averaged per-server speeds", () 
   assert.equal(speedOf(model.stat), 12)
 })
 
+test("untimed output counts toward usage but cannot inflate speed across servers", () => {
+  const data = dashboardData({ v: 1, servers: {
+    local: entry([msg(), msg({ ft: now })]),
+    remote: entry([msg({ ft: undefined }), msg({ cm: undefined }), msg({ ft: now + 1 })]),
+  } }, now)
+  assert.equal(data.stat.output, 400)
+  assert.equal(speedOf(data.stat), 10)
+  assert.equal(speedOf(filterModels(data.models, "", "", "speed")[0].stat), 10)
+  assert.equal(speedOf(data.servers.remote.stat), undefined)
+})
+
 test("zero and absent generation time remain unknown", () => {
   assert.equal(speedOf(emptyStat()), undefined)
   assert.equal(speedOf(dashboardData({ v: 1, servers: { a: entry([msg({ ft: undefined })]) } }, now).stat), undefined)

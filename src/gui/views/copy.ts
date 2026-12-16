@@ -58,8 +58,6 @@ export const dashboardCopy = {
   "models.showFewer": "Show fewer models",
   "models.noResults": "No models match your filters.",
   "models.note": "Select a model for server breakdown and token details. Bars compare token volume within this selection. Filters apply only to model comparison.",
-  "models.details": "{{model}} · details",
-  "models.close": "Close details",
   "models.detailButton": "Inspect {{model}}",
   "generation": "Generation window",
   "online": "Online",

@@ -1,51 +1,83 @@
-# opencode-fleet-stats
+![Fleet Stats for OpenCode Desktop — Know your usage. Plan your work.](docs/readme/hero.png)
 
-A usage dashboard for **OpenCode Desktop V2**. See tokens, generation speed,
-runtime and context usage across every server Desktop connects to, including
-its local sidecar.
+<p align="center">
+  <a href="#install"><strong>Install</strong></a> &nbsp; · &nbsp;
+  <a href="#usage-patterns">Usage patterns</a> &nbsp; · &nbsp;
+  <a href="#compare-models">Compare models</a> &nbsp; · &nbsp;
+  <a href="#privacy">Privacy</a> &nbsp; · &nbsp;
+  <a href="LICENSE">MIT</a>
+</p>
 
-**MIT licensed · no account or additional API key · no telemetry backend**
+**Fleet Stats** is a read-only dashboard for **OpenCode Desktop V2**. It brings together your local and remote history so you can see where your tokens and time went, then use that experience to plan your next task.
 
-> Uses OpenCode's **experimental GUI plugin API**, built against
-> `@opencode/plugin` 2.5.1. Future Desktop releases may require compatibility
-> updates. This is a Desktop GUI plugin, not a terminal/TUI extension.
+## Usage patterns
 
-## What you get
+**What made Tuesday so busy?** Select a day in the 14-day chart to see how much input you sent and how much output your models generated.
 
-- **Fleet overview:** input + output tokens, generation speed, model runtime,
-  server connectivity, session counts and assistant-message counts.
-- **Activity & tokens:** a 14-day input/output chart with a keyboard-accessible
-  daily inspector, plus separate cache-read, cache-write and reasoning counters.
-- **Model comparison:** search, filter by server, sort by tokens/speed/runtime,
-  expand the top five and inspect each model's per-server breakdown.
-- **Server details:** connection status, collection timestamp, context-fill
-  buckets and per-model statistics.
-- **Resilient collection:** offline and failed servers retain their last
-  successful snapshot without clearing other servers' data.
-- Native Settings sections, host light/dark themes and locale-aware formatting.
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/readme/overview-dark.png">
+  <img alt="Fleet overview with a 14-day input and output chart, token counters and a saved offline snapshot" src="docs/readme/overview-light.png">
+</picture>
 
-Open it from **View → Usage**, the **Fleet** titlebar pill, the **Open Fleet
-Stats** command or its **Usage** Settings page.
+**[Full light theme](docs/screenshots/light.png)** &nbsp; · &nbsp; **[Full dark theme](docs/screenshots/dark.png)** &nbsp; · &nbsp; [How we simulate the data](docs/screenshots/README.md)
 
-## Screenshots
+- **Plan a similar task.** If a large code review drove up input tokens, try sending a smaller set of files next time.
+- **Decide when to start fresh.** See how often requests used at least 75% of the context window. If that’s common, consider splitting longer work into focused sessions.
+- **Read totals in context.** Offline servers still contribute their last successful snapshot. Check the collection time before comparing days.
 
-Both images use **entirely simulated data**, placeholder server addresses and
-the actual dashboard component in the development preview. No personal usage,
-live server history, credentials or user configuration is shown. Preview host
-styling illustrates the layout; the installed app follows your OpenCode theme.
-Click an image to view it at full size.
+## Compare models
 
-| Light theme | Dark theme |
-|---|---|
-| [![Light dashboard with simulated usage](docs/screenshots/light.png)](docs/screenshots/light.png) | [![Dark dashboard with simulated usage](docs/screenshots/dark.png)](docs/screenshots/dark.png) |
+**Where would you run your next batch of requests?** In this simulated history, the same model generated **43.2 tokens/s locally** and **38.4 on Remote A**. Select the model to see the difference behind the combined **40.3 tokens/s**.
 
-## Install manually
+![Silent demo: search for Opus, open its per-server breakdown, then rank all models by generation speed.](docs/readme/tour.webp)
 
-### Requirements
+<sub>Real dashboard, simulated history. Filter by server to narrow the comparison, or sort by tokens, speed or runtime.</sub>
 
-- OpenCode **Desktop V2** with the experimental GUI plugin API.
-- Git and **Node.js 22.12+**; Node.js 24 LTS is recommended.
-- Access to the OpenCode servers already configured in Desktop.
+## Install
+
+You’ll need **OpenCode Desktop V2**, **Git** and **Node.js 22.12+** (24 LTS recommended) on the Desktop machine. Install from source using either method below.
+
+> This Desktop-only plugin uses the experimental GUI API in `@opencode/plugin` 2.5.1. Newer Desktop releases may require updates.
+
+<details>
+<summary><strong>Install with an OpenCode prompt</strong></summary>
+
+Paste this into an OpenCode conversation running **locally on your Desktop
+computer**:
+
+```text
+Install the OpenCode Desktop V2 GUI plugin from:
+https://github.com/Roniakia/opencode-fleet-stats
+
+Read the repository README and applicable AGENTS.md instructions first.
+Use a stable plugin directory of my own, not a temporary directory.
+If the plugin is already present, inspect its location, origin and changes;
+do not overwrite local edits, reset it or clone a duplicate.
+
+Inspect package.json and the build scripts before running dependency scripts.
+Check that Node.js 22.12+ and Git are available. Clone the repository if needed,
+then run npm ci and npm run check in its directory. Confirm the GUI export
+resolves to dist/gui-experimental.cjs.
+
+Print the absolute installation file URL with Node's pathToFileURL.
+Inspect my existing global OpenCode configuration, back it up before editing,
+and merge that URL into its plugins array without replacing other entries,
+comments, credentials or settings. Reuse an existing entry if it is correct.
+Do not configure the plugin only in cli.json.
+
+Verify plugin status or loading errors if available. Local configuration and
+GUI changes should hot-reload; do not restart my apps unnecessarily.
+Do not modify server connections, upload usage data, reset cached statistics
+or publish anything.
+
+Report the installed path, build/test results and registration status.
+If visual confirmation is needed, ask me to open View → Usage.
+```
+
+</details>
+
+<details>
+<summary><strong>Install manually · macOS, Linux or Windows</strong></summary>
 
 Run these commands **on the computer running OpenCode Desktop**, in a stable
 directory where you keep plugins. They work in macOS/Linux terminals and
@@ -88,72 +120,25 @@ OpenCode watches configuration changes and local GUI bundle rebuilds. Check
 **Settings → Extensions → Plugins** for its status, then open **View → Usage**.
 A full Desktop or background-service restart should not normally be necessary.
 
-No separate provider credentials, server addresses or machine-specific plugin
-settings are shipped. Add/manage your own connections in OpenCode's Servers
-settings.
+</details>
 
-This repository documents a **clone-and-build installation**. It does not
-assume an npm registry release or an unverified GitHub-package install syntax.
+Open **View → Usage**, click **Fleet** in the title bar, or run **Open Fleet Stats** from the command palette. Manage connections in Desktop’s **Servers** settings.
 
-## Install with a prompt
+## Privacy
 
-Paste this into an OpenCode conversation running **locally on your Desktop
-computer**:
+Fleet Stats reads history through OpenCode’s authenticated clients. It makes no direct requests to model providers and sends no analytics to the plugin author. **Prompt and response text are not stored in the plugin cache.**
 
-```text
-Install the OpenCode Desktop V2 GUI plugin from:
-https://github.com/Roniakia/opencode-fleet-stats
+OpenCode’s plugin store retains session titles, IDs, model keys, token counts, timestamps, context limits, server names and URLs, and possible errors. Treat the cache and logs as private. The plugin ships with an empty store.
 
-Read the repository README and applicable AGENTS.md instructions first.
-Use a stable plugin directory of my own, not a temporary directory.
-If the plugin is already present, inspect its location, origin and changes;
-do not overwrite local edits, reset it or clone a duplicate.
+## Reference
 
-Inspect package.json and the build scripts before running dependency scripts.
-Check that Node.js 22.12+ and Git are available. Clone the repository if needed,
-then run npm ci and npm run check in its directory. Confirm the GUI export
-resolves to dist/gui-experimental.cjs.
-
-Print the absolute installation file URL with Node's pathToFileURL.
-Inspect my existing global OpenCode configuration, back it up before editing,
-and merge that URL into its plugins array without replacing other entries,
-comments, credentials or settings. Reuse an existing entry if it is correct.
-Do not configure the plugin only in cli.json.
-
-Verify plugin status or loading errors if available. Local configuration and
-GUI changes should hot-reload; do not restart my apps unnecessarily.
-Do not modify server connections, upload usage data, reset cached statistics
-or publish anything.
-
-Report the installed path, build/test results and registration status.
-If visual confirmation is needed, ask me to open View → Usage.
-```
-
-## Privacy and stored data
-
-- The shipped default store is empty. The repository and package contain **no
-  real usage snapshots, credentials, personal server list or user configuration**.
-- Collection uses the host's authenticated OpenCode clients to read configured
-  servers. It does not send usage to this project's author or an analytics
-  service, and does not call model providers directly.
-- Compact message records cache IDs, model keys, token counters and timestamps.
-  The cache also contains session titles, server names/URLs, context limits,
-  collection timestamps and optional error messages. **Treat your cache and
-  diagnostic logs as private.**
-- Prompt text, assistant response text and message parts are not collected.
-  This does not make cached metadata non-sensitive.
-- State is persisted in OpenCode's plugin-scoped global store, not in this
-  repository. Publishing or updating the plugin does not erase your local
-  statistics.
-- Development preview records and test fixtures are synthetic and use
-  placeholder addresses. Neither preview nor tests are shipped in the package.
-
-## How to read the numbers
+<details>
+<summary><strong>Metrics and history limits</strong></summary>
 
 | Metric | Meaning |
 |---|---|
 | Tokens | Input + output tokens; not a billable-usage or monetary-cost estimate |
-| Generation speed | `sum(output) / (sum(generation-window ms) / 1000)`; not an average of averages |
+| Generation speed | Total output tokens divided by total generation seconds, using only requests with a positive generation window |
 | Model runtime | Sum of `completed − created` durations; parallel requests overlap; not GPU compute time |
 | Cache / reasoning | Independent counters whose provider semantics may overlap; never added as disjoint slices |
 | Daily activity | Message creation date in the device time zone; missing records do not prove zero usage |
@@ -169,7 +154,12 @@ deleted history that was never collected, or deduplicate histories copied
 between servers. There is no live background event meter, pricing database or
 energy estimate.
 
-## Update
+</details>
+
+<details>
+<summary><strong>Update and uninstall</strong></summary>
+
+**Update**
 
 For an unmodified clone, from its directory:
 
@@ -183,14 +173,17 @@ Do not discard local changes to make an update succeed. The local GUI loader
 should reload the rebuilt bundle. If you synchronize source between devices,
 build on the Desktop computer too: dependencies and `dist/` are not tracked.
 
-## Uninstall
+**Uninstall**
 
 Remove this plugin's entry from the global `plugins` array, or disable its GUI
 in **Settings → Extensions → Plugins**. Preserve other plugin entries. Cached
 statistics are not automatically deleted; removing the clone is not a cache
 reset.
 
-## Development
+</details>
+
+<details>
+<summary><strong>Development and synthetic preview</strong></summary>
 
 ```sh
 npm ci
@@ -228,7 +221,10 @@ Use `npm pack --dry-run` to inspect the distributable. Its allowlist includes
 only the compiled GUI bundle, package metadata, README, changelog and MIT
 license. `prepack` runs the full checks before packaging.
 
-## Troubleshooting
+</details>
+
+<details>
+<summary><strong>Troubleshooting and reporting issues</strong></summary>
 
 - **Plugin missing:** check the global config's file URL and built GUI export,
   then its status in Settings → Extensions → Plugins.
@@ -244,6 +240,6 @@ Report reproducible problems in
 Redact server URLs, session titles/IDs, credentials and error details before
 sharing screenshots or logs.
 
-## License
+</details>
 
-[MIT](LICENSE).
+[MIT License](LICENSE) · [Changelog](CHANGELOG.md) · [Report an issue](https://github.com/Roniakia/opencode-fleet-stats/issues)

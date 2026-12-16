@@ -194,19 +194,21 @@ function Activity(props: { ctx: FleetCtx; days: DayUsage[]; stat: Stat }) {
 function Models(props: { ctx: FleetCtx; models: ModelUsage[]; ids: string[] }) {
   const { ctx } = props
   const fmt = formatters(ctx)
-  const uid = createUniqueId()
   const [server, setServer] = createSignal("")
   const [query, setQuery] = createSignal("")
   const [sort, setSort] = createSignal<ModelSort>("tokens")
   const [expanded, setExpanded] = createSignal(false)
   const [selected, setSelected] = createSignal<string>()
   const items = createMemo(() => filterModels(props.models, server(), query(), sort()))
-  const shown = () => expanded() ? items() : items().slice(0, 5)
+  const shown = createMemo(() => expanded() ? items() : items().slice(0, 5))
+  const visible = createMemo(() => new Map(shown().map((model) => [model.key, model])))
   const maximum = () => Math.max(1, ...items().map((m) => tokenTotal(m.stat)))
-  const detail = () => items().find((m) => m.key === selected())
   const name = (id: string) => ctx.servers.get(id)?.name ?? ctx.stores.fleet.value.servers[id]?.name ?? id
   const online = (id: string) => !!ctx.servers.get(id)?.connected
-  const buttons = new Map<string, HTMLButtonElement>()
+  createEffect(() => {
+    const key = selected()
+    if (key && !visible().has(key)) setSelected(undefined)
+  })
   const reset = () => { setExpanded(false); setSelected(undefined) }
   createEffect(() => {
     if (server() && !props.ids.includes(server())) { setServer(""); reset() }
@@ -225,25 +227,31 @@ function Models(props: { ctx: FleetCtx; models: ModelUsage[]; ids: string[] }) {
     <table class="fleet-table fleet-table-models">
       <thead><tr><th scope="col">{ctx.t("models.model")}</th><th scope="col">{ctx.t("tokens")}</th><th scope="col">{ctx.t("avgSpeed")}</th><th scope="col">{ctx.t("runtime")}</th></tr></thead>
       <tbody><For each={shown().map((model) => model.key)} fallback={<tr><td colspan="4" class="fleet-empty-results">{ctx.t("models.noResults")}</td></tr>}>{(key) => {
-        onCleanup(() => { buttons.delete(key) })
-        return <Show when={items().find((model) => model.key === key)}>{(model) => <tr>
-        <td><button ref={(el) => { buttons.set(key, el) }} class="fleet-model-button" aria-label={ctx.t("models.detailButton", { model: key })} aria-expanded={selected() === key} aria-controls={`${uid}-detail`} onClick={() => setSelected(selected() === key ? undefined : key)}>
-          <span class="fleet-model-name">{key.slice(key.indexOf("/") + 1)}</span>
-          <span class="fleet-model-sub">{key.split("/")[0]} · {model().servers.every((s) => !online(s.id)) ? ctx.t("models.saved") : model().servers.length === 1 ? name(model().servers[0].id) : ctx.plural("models.servers", model().servers.length)}</span>
-        </button></td>
-        <td>{fmt.tokens(tokenTotal(model().stat))}<Bar class="fleet-model-bar" value={tokenTotal(model().stat)} max={maximum()} /></td>
-        <td class="fleet-table-speed"><Speed ctx={ctx} stat={model().stat} table /></td><td>{fmt.duration(model().stat.runtimeMs)}</td>
-      </tr>}</Show>
+        const id = createUniqueId()
+        const open = () => selected() === key
+        return <Show when={visible().get(key)}>{(model) => <>
+          <tr>
+            <td><button type="button" class="fleet-model-button" aria-label={ctx.t("models.detailButton", { model: key })}
+              aria-expanded={open()} aria-controls={open() ? id : undefined} onClick={() => setSelected(open() ? undefined : key)}>
+              <svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5 10.5 8 6 12.5" /></svg>
+              <span>
+                <span class="fleet-model-name">{key.slice(key.indexOf("/") + 1)}</span>
+                <span class="fleet-model-sub">{key.split("/")[0]} · {model().servers.every((s) => !online(s.id)) ? ctx.t("models.saved") : model().servers.length === 1 ? name(model().servers[0].id) : ctx.plural("models.servers", model().servers.length)}</span>
+              </span>
+            </button></td>
+            <td>{fmt.tokens(tokenTotal(model().stat))}<Bar class="fleet-model-bar" value={tokenTotal(model().stat)} max={maximum()} /></td>
+            <td class="fleet-table-speed"><Speed ctx={ctx} stat={model().stat} table /></td><td>{fmt.duration(model().stat.runtimeMs)}</td>
+          </tr>
+          <Show when={open()}>
+            <tr id={id}><td colspan="4" class="fleet-drill">
+              <For each={model().servers}>{(record) => <div class="fleet-mini-row"><span>{name(record.id)}{!online(record.id) ? ` · ${ctx.t("models.saved")}` : ""}</span><span>{summary(ctx, record.stat)}</span></div>}</For>
+              <StatDetails ctx={ctx} stat={model().stat} />
+              <p class="fleet-caption">{ctx.t("generation")}: {fmt.duration(model().stat.genMs)} · {ctx.t("accounting.overlap")}</p>
+            </td></tr>
+          </Show>
+        </>}</Show>
       }}</For></tbody>
     </table>
-    <div id={`${uid}-detail`}>
-      <Show when={detail()}>{(model) => <div class="fleet-drill">
-        <div class="fleet-drill-heading"><h3>{ctx.t("models.details", { model: model().key })}</h3><ctx.ui.Button variant="ghost" onClick={() => { const key = selected(); setSelected(undefined); if (key) buttons.get(key)?.focus() }}>{ctx.t("models.close")}</ctx.ui.Button></div>
-        <For each={model().servers}>{(record) => <div class="fleet-mini-row"><span>{name(record.id)}{!online(record.id) ? ` · ${ctx.t("models.saved")}` : ""}</span><span>{summary(ctx, record.stat)}</span></div>}</For>
-        <StatDetails ctx={ctx} stat={model().stat} />
-        <p class="fleet-caption">{ctx.t("generation")}: {fmt.duration(model().stat.genMs)} · {ctx.t("accounting.overlap")}</p>
-      </div>}</Show>
-    </div>
     <Show when={items().length > 5}><div class="fleet-button-row"><ctx.ui.Button variant="ghost" onClick={() => setExpanded(!expanded())}>{ctx.t(expanded() ? "models.showFewer" : "models.showAll", { count: fmt.number(items().length) })}</ctx.ui.Button></div></Show>
   </ctx.ui.SettingsSection>
 }
