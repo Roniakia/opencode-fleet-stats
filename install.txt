@@ -1,0 +1,26 @@
+Install the OpenCode Desktop V2 GUI plugin from:
+https://github.com/Roniakia/opencode-fleet-stats
+
+Read the repository README and applicable AGENTS.md instructions first.
+Use a stable plugin directory of my own, not a temporary directory.
+If the plugin is already present, inspect its location, origin and changes;
+do not overwrite local edits, reset it or clone a duplicate.
+
+Inspect package.json and the build scripts before running dependency scripts.
+Check that Node.js 22.12+ and Git are available. Clone the repository if needed,
+then run npm ci and npm run check in its directory. Confirm the GUI export
+resolves to dist/gui-experimental.cjs.
+
+Print the absolute installation file URL with Node's pathToFileURL.
+Inspect my existing global OpenCode configuration, back it up before editing,
+and merge that URL into its plugins array without replacing other entries,
+comments, credentials or settings. Reuse an existing entry if it is correct.
+Do not configure the plugin only in cli.json.
+
+Verify plugin status or loading errors if available. Local configuration and
+GUI changes should hot-reload; do not restart my apps unnecessarily.
+Do not modify server connections, upload usage data, reset cached statistics
+or publish anything.
+
+Report the installed path, build/test results and registration status.
+If visual confirmation is needed, ask me to open View → Usage.

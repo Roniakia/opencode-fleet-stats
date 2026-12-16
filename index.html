@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Fleet Stats — Usage insights for OpenCode Desktop</title>
+    <meta
+      name="description"
+      content="Understand token usage, generation speed and context across local and remote OpenCode servers. A read-only Desktop plugin with no extra API key."
+    />
+    <meta name="theme-color" content="#0b110f" />
+    <link rel="icon" href="mark.svg" />
+    <link rel="stylesheet" href="style.css" />
+    <script defer src="site.js"></script>
+  </head>
+  <body>
+    <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+      <defs>
+        <symbol id="arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13" /></symbol>
+        <symbol id="trend" viewBox="0 0 24 24"><path d="M3 4v16h18M6 14l5-6 4 4 6-8" /></symbol>
+        <symbol id="compare" viewBox="0 0 24 24"><path d="M4 7h16l-4-4M20 17H4l4 4" /></symbol>
+        <symbol id="gauge" viewBox="0 0 24 24"><path d="M3 18a10 10 0 1 1 18 0H3Zm9-4 5-6" /></symbol>
+      </defs>
+    </svg>
+    <div class="scene" aria-hidden="true">
+      <svg viewBox="0 0 1440 760" preserveAspectRatio="none">
+        <defs>
+          <linearGradient id="glow">
+            <stop stop-color="#b5ffd5" stop-opacity="0" />
+            <stop offset=".48" stop-color="#65e9af" />
+            <stop offset="1" stop-color="#c6ffad" />
+          </linearGradient>
+        </defs>
+        <g id="wave" fill="none" stroke="url(#glow)" />
+      </svg>
+    </div>
+    <div class="wrap">
+      <header>
+        <div class="logo"><img src="mark.svg" width="29" height="29" alt="" />Fleet Stats</div>
+        <nav>
+          <a href="https://github.com/Roniakia/opencode-fleet-stats#install">Install guide</a
+          ><a href="https://github.com/Roniakia/opencode-fleet-stats"
+            >GitHub <svg><use href="#arrow" /></svg
+          ></a>
+        </nav>
+      </header>
+      <main>
+        <div class="hero">
+          <section>
+            <div class="eyebrow">OpenCode Desktop V2 plugin</div>
+            <h1>Know your usage.<br /><span>Plan your work.</span></h1>
+            <p>
+              See where your tokens and time go. Compare models across local and remote servers, right inside
+              OpenCode.
+            </p>
+            <div class="actions">
+              <button class="primary" id="install">
+                Get Fleet Stats <svg viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7" /></svg></button
+              ><button id="demo">
+                <svg viewBox="0 0 24 24"><path d="M6 4v16l13-8Z" /></svg>Watch demo
+              </button>
+            </div>
+            <div class="note">Read-only &nbsp; · &nbsp; No extra API key &nbsp; · &nbsp; MIT licensed</div>
+          </section>
+          <section class="card" aria-label="Interactive sample of fleet usage">
+            <div class="top"><strong>Fleet overview</strong><small>Simulated data</small></div>
+            <div class="stats">
+              <div>Tokens<b>28.5M</b></div>
+              <div>
+                Speed<b>48.8 <em>tok/s</em></b>
+              </div>
+              <div>Runtime<b>30h 59m</b></div>
+            </div>
+            <div class="legend"><strong>Daily activity</strong><span>Input</span><span>Output</span></div>
+            <div class="bars" aria-label="Select a day to inspect token usage" role="group"></div>
+            <div class="axis"><span>Dec 3</span><span>Dec 9</span><span>Dec 16</span></div>
+            <div class="readout" aria-live="polite"></div>
+          </section>
+        </div>
+        <div class="features">
+          <article>
+            <svg><use href="#trend" /></svg>
+            <h2>Understand your habits</h2>
+            <p>
+              Explore 14 days of activity. Pick a day to see how much you sent and how much the models
+              generated.
+            </p>
+          </article>
+          <article>
+            <svg><use href="#compare" /></svg>
+            <h2>Compare the same model</h2>
+            <p>Break down speed and runtime by server before choosing where to run your next task.</p>
+          </article>
+          <article>
+            <svg><use href="#gauge" /></svg>
+            <h2>Know when to start fresh</h2>
+            <p>
+              See how often requests approach the context limit and decide when to split work into smaller
+              sessions.
+            </p>
+          </article>
+        </div>
+      </main>
+      <footer>
+        <span>Built by <a href="https://github.com/Roniakia">Roniakia</a></span
+        ><a href="https://github.com/Roniakia/opencode-fleet-stats#privacy">Privacy</a
+        ><a href="https://github.com/Roniakia/opencode-fleet-stats/issues"
+          >Feedback <svg><use href="#arrow" /></svg
+        ></a>
+      </footer>
+    </div>
+    <dialog aria-labelledby="title">
+      <form method="dialog"><button aria-label="Close" autofocus>×</button></form>
+      <h2 id="title"></h2>
+      <div id="setup">
+        <p>
+          Copy the prompt into a local OpenCode conversation on your Desktop machine. You’ll need Git and
+          Node.js 22.12+.
+        </p>
+        <textarea aria-label="Installation prompt" readonly></textarea>
+        <div class="actions">
+          <button class="primary" id="copy" aria-live="polite">Copy prompt</button
+          ><a href="https://github.com/Roniakia/opencode-fleet-stats#install"
+            >Manual install <svg><use href="#arrow" /></svg
+          ></a>
+        </div>
+      </div>
+      <div id="movie">
+        <p>
+          Search for a model, expand its server breakdown, then sort by speed. Silent loop · simulated data.
+        </p>
+        <img alt="Opus generates 43.2 tokens per second locally and 38.4 on Remote A in this example." />
+      </div>
+    </dialog>
+  </body>
+</html>
