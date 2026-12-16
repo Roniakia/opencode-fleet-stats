@@ -27,6 +27,18 @@ its local sidecar.
 Open it from **View → Usage**, the **Fleet** titlebar pill, the **Open Fleet
 Stats** command or its **Usage** Settings page.
 
+## Screenshots
+
+Both images use **entirely simulated data**, placeholder server addresses and
+the actual dashboard component in the development preview. No personal usage,
+live server history, credentials or user configuration is shown. Preview host
+styling illustrates the layout; the installed app follows your OpenCode theme.
+Click an image to view it at full size.
+
+| Light theme | Dark theme |
+|---|---|
+| [![Light dashboard with simulated usage](docs/screenshots/light.png)](docs/screenshots/light.png) | [![Dark dashboard with simulated usage](docs/screenshots/dark.png)](docs/screenshots/dark.png) |
+
 ## Install manually
 
 ### Requirements

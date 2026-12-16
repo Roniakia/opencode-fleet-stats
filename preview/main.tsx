@@ -12,6 +12,13 @@ type Mode = "normal" | "empty" | "collecting" | "error" | "long" | "zero" | "all
 const [mode, setMode] = createSignal<Mode>("normal")
 const [busy, setBusy] = createSignal(false)
 const [theme, setTheme] = createSignal("light")
+// Screenshot mode is development-only and still uses makeFleet's synthetic data.
+const screenshot = new URLSearchParams(location.search).get("screenshot")
+if (screenshot === "light" || screenshot === "dark") {
+  setTheme(screenshot)
+  document.documentElement.dataset.theme = screenshot
+  document.documentElement.dataset.screenshot = "true"
+}
 const names = { sidecar: "Sidecar", home: "Remote A", studio: "Remote B" }
 const urls = { sidecar: "http://127.0.0.1:12345", home: "https://server-a.example.test", studio: "https://server-b.example.test" }
 const [state, setState] = createSignal(makeFleet("normal"))

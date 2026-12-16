@@ -4,7 +4,7 @@ import path from "node:path"
 
 const root = fileURLToPath(new URL("../", import.meta.url))
 // Explicit publication roots: never inspect or publish a local runtime cache.
-const roots = ["src", "test", "preview", "scripts", ".github", "README.md", "VERIFICATION.md", "CHANGELOG.md", "LICENSE", "package.json", "package-lock.json", "tsconfig.json", "vite.config.ts", "dist/gui-experimental.cjs"]
+const roots = ["src", "test", "preview", "scripts", "docs", ".github", "README.md", "VERIFICATION.md", "CHANGELOG.md", "LICENSE", "package.json", "package-lock.json", "tsconfig.json", "vite.config.ts", "dist/gui-experimental.cjs"]
 const patterns = [
   ["absolute user path", /\/(?:Users|home)\/[^\s"'<>]+/],
   ["private LAN address", /\b(?:192\.168\.\d{1,3}\.\d{1,3}|10\.\d{1,3}\.\d{1,3}\.\d{1,3}|172\.(?:1[6-9]|2\d|3[01])\.\d{1,3}\.\d{1,3})\b/],
@@ -28,8 +28,24 @@ async function files(relative) {
 let checked = 0
 const failures = []
 for (const relative of (await Promise.all(roots.map(files))).flat()) {
-  const text = await readFile(path.join(root, relative), "utf8")
+  const contents = await readFile(path.join(root, relative))
   checked++
+  if (relative.endsWith(".png")) {
+    if (!contents.subarray(0, 8).equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]))) {
+      failures.push(`${relative}: invalid PNG signature`)
+      continue
+    }
+    let offset = 8
+    while (offset < contents.length) {
+      const length = contents.readUInt32BE(offset)
+      const type = contents.toString("ascii", offset + 4, offset + 8)
+      if (!["IHDR", "IDAT", "IEND"].includes(type)) failures.push(`${relative}: unexpected image metadata (${type})`)
+      offset += length + 12
+    }
+    if (offset !== contents.length) failures.push(`${relative}: invalid PNG chunk length`)
+    continue
+  }
+  const text = contents.toString("utf8")
   for (const [label, pattern] of patterns) {
     if (pattern.test(text)) failures.push(`${relative}: ${label}`)
   }
