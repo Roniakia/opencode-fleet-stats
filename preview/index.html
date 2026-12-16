@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fleet stats · component preview</title>
+  <style>
+    /* Mock host only: the production dashboard does not ship this stylesheet. */
+    :root { color-scheme:light; --text-base:#292925; --text-weak:#65655e; --border-base:#e4e3de; --surface-base:#faf9f7; --surface-raised-base:#f4f3f0; --text-success-base:#23736b; --text-info-base:#7b79ac; --text-warning-base:#8a591b; --preview-panel:#fff }
+    [data-theme=dark] { color-scheme:dark; --text-base:#edeee8; --text-weak:#acaea4; --border-base:#383a34; --surface-base:#191a18; --surface-raised-base:#272825; --text-success-base:#8dcbbb; --text-info-base:#b1a6dd; --text-warning-base:#e4b979; --preview-panel:#20211f }
+    * { box-sizing:border-box }
+    body { margin:0; font:13px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; background:var(--surface-base); color:var(--text-base) }
+    button,input,select { font:inherit; color:inherit; border:1px solid var(--border-base); border-radius:5px; background:var(--preview-panel); padding:6px 9px; min-height:30px }
+    button,select,summary { cursor:pointer }
+    button:disabled { opacity:.6; cursor:default }
+    button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible { outline:2px solid var(--text-success-base); outline-offset:3px }
+    .preview-controls { padding:10px 24px; border-bottom:1px solid var(--border-base); display:flex; flex-wrap:wrap; gap:12px; align-items:center; justify-content:space-between; color:var(--text-weak); font-size:11px }
+    .preview-controls label { display:inline-flex; align-items:center; gap:6px }
+    .preview-controls > div { display:flex; gap:14px; flex-wrap:wrap }
+    .preview-layout { padding:36px 36px 48px; max-width:948px; margin:auto; display:flex; flex-direction:column; gap:24px }
+    .preview-header { display:flex; align-items:flex-start; justify-content:space-between; gap:16px; margin-bottom:2px }
+    .preview-header h1 { font-size:25px; letter-spacing:-.7px; font-weight:600; margin:0 0 5px }
+    .preview-header p { color:var(--text-weak); margin:0 }
+    .preview-section > h2 { font-size:13px; font-weight:550; margin:0 0 9px }
+    .preview-list { border:1px solid var(--border-base); background:var(--preview-panel); border-radius:9px; overflow:hidden }
+    .preview-footer { font-size:11px; color:var(--text-weak); margin:8px 2px 0 }
+    .preview-row { display:flex; align-items:center; justify-content:space-between; padding:14px 20px; gap:16px; min-width:0 }
+    .preview-row + .preview-row { border-top:1px solid var(--border-base) }
+    .preview-row > div { min-width:0 }
+    .preview-title { font-size:12px; font-weight:500 }
+    .preview-description { color:var(--text-weak); font-size:11px; margin-top:3px }
+    .preview-ghost { background:transparent }
+    @media(max-width:520px) { .preview-layout { padding:24px 16px 36px } .preview-header p { font-size:12px } .preview-controls { padding:10px 16px } }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+  <script type="module" src="/main.tsx"></script>
+</body>
+</html>
